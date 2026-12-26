@@ -330,7 +330,14 @@ namespace TAG.Content.Markdown.OpenAI
 		public async Task<bool> RenderContractXml(ContractsRenderer Renderer, string[] Rows, string Language, int Indent, MarkdownDocument Document)
 		{
 			string Text = await GetText(Language, Rows, true);
-			MarkdownDocument Doc = await MarkdownDocument.CreateAsync(Text, Document.Settings);
+
+			// Note: The text is not written by the author of the document. Script in it must not be executed.
+
+			MarkdownSettings Settings = new MarkdownSettings(Document.Settings.EmojiSource, false)
+			{
+				AllowInlineScript = false
+			};
+			MarkdownDocument Doc = await MarkdownDocument.CreateAsync(Text, Settings);
 
 			await Renderer.RenderDocument(Doc, false);
 
